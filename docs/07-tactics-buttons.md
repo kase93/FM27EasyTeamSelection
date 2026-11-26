@@ -84,4 +84,4 @@ With that you can adjust labels or position without restarting blind.
 
 The exact payload shape of `EventFmxSelectTeamSelection` is confirmed (a 6-property Record, the
 selection index under key `1936077680`) and the target is the panel's `SpeakTo` reference, not
-the tactic. Full detail in `docs/08-handover-selecciones.md` (iteration 3).
+the tactic. Full detail in `docs/08-selection-handover.md` (iteration 3).

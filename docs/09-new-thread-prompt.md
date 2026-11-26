@@ -6,7 +6,7 @@ repository root.
 ---
 
 You are working on the FM27 BepInEx plugin (`plugin/ProjectFM.Plugin`, C# netstandard2.1,
-HarmonyX over Il2CppInterop). Before touching anything, read `docs/08-handover-selecciones.md`
+HarmonyX over Il2CppInterop). Before touching anything, read `docs/08-selection-handover.md`
 in full: it contains everything already verified and discarded in previous sessions (do not
 repeat it).
 
@@ -77,7 +77,7 @@ Suggested plan:
 - Do not patch methods with by-reference structs (`EntryConfig&`): it kills the process.
 - Do not copy opaque payloads (`Record`); reuse the live object or do not send.
 - Every change: build → deploy → one concrete test → read the log. No blind loops.
-- At the end of each iteration, update `docs/08-handover-selecciones.md` with what was verified.
+- At the end of each iteration, update `docs/08-selection-handover.md` with what was verified.
 
 ## Definition of done
 Clicking `First 11` (or `Second 11`) in Tactics switches the eleven to the saved selection, with

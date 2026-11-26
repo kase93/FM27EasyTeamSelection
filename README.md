@@ -17,7 +17,7 @@ bundles, skin files or the simulation.
 - No menus, no mouse movement, no copying payloads from the game (the `Record` is built).
 - Log: `[Tactics] selection A loaded (EventFmxSelectTeamSelection, target SpeakTo)`.
 - Exact payload (6 properties / 49 bytes), destination `SpeakTo` and every discarded approach:
-  **`docs/08-handover-selecciones.md`** (start there).
+  **`docs/08-selection-handover.md`** (start there).
 
 Also: the inbox (Messages) stays in the *Tasks* tab and the mark-as-read ✓ is pressed.
 
@@ -68,10 +68,15 @@ The installer only adds BepInEx when it is missing, copies the plugin and create
 
 | Doc | Contents |
 | --- | --- |
-| `docs/03-firmas-il2cpp.md` | real binary signatures (metadata v39), event IDs, payloads |
-| `docs/07-botones-tactica.md` | how the buttons are injected and why |
-| `docs/08-handover-selecciones.md` | **the path to loading A/B without menus** + match-day crash and fix |
-| `docs/09-prompt-hilo-nuevo.md` | bootstrap prompt for a new thread |
+| `docs/01-findings.md` | binary reconnaissance: engine, metadata, hooks, viable routes |
+| `docs/02-architecture.md` | layers, selection engine, integration plan |
+| `docs/03-il2cpp-signatures.md` | real binary signatures (metadata v39), event IDs, payloads |
+| `docs/04-status-and-route-b.md` | consolidated status, discarded routes with evidence, route B/C |
+| `docs/05-apply-feasibility.md` | why a button cannot apply the XI from the managed side |
+| `docs/06-auto-read.md` | inbox: replaying the mark-all-as-read event |
+| `docs/07-tactics-buttons.md` | how the buttons are injected and why |
+| `docs/08-selection-handover.md` | **the path to loading A/B without menus** + match-day crash and fix |
+| `docs/09-new-thread-prompt.md` | bootstrap prompt for a new thread |
 
 ## Legacy (unused, kept for reference)
 
