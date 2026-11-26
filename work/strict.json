@@ -1,0 +1,1 @@
+{ "rules": { "minConditionPct": 70, "excludeInjured": true, "excludeBanned": true, "minClubTrainedInXI": 3, "minYoungstersInXI": 1 } }

@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plugin de FM27 (BepInEx 6, IL2CPP, Unity 6.3).
+
+    No se puede compilar sin las DLL del juego y de BepInEx. Colócalas en plugin/lib/:
+
+      plugin/lib/                 BepInEx.Core.dll, BepInEx.Unity.IL2CPP.dll,
+                                  0Harmony.dll, Il2CppInterop.Runtime.dll, ...
+      plugin/lib/interop/         DLL generadas por Il2CppInterop en
+                                  <juego>/BepInEx/interop/ (Assembly-CSharp.dll, ...)
+
+    Y ajusta el destino de despliegue:
+      dotnet build plugin/ProjectFM.Plugin -p:BepInExPluginsDir="<juego>/BepInEx/plugins"
+
+    Los proyectos que sí compilan sin el juego son ProjectFM.Core, ProjectFM.Core.Tests
+    y ProjectFM.Cli.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ProjectFM.Plugin</AssemblyName>
+    <RootNamespace>ProjectFM.Plugin</RootNamespace>
+    <LibDir>$(MSBuildThisFileDirectory)..\lib\</LibDir>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(LibDir)interop\</InteropDir>
+    <BepInExPluginsDir Condition="'$(BepInExPluginsDir)' == ''"></BepInExPluginsDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- MSB3277: conflictos de versión al referenciar el glob de DLL de BepInEx/interop.
+         Son ruido de resolución de ensamblados, no afectan al plugin. -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(LibDir)*.dll" Private="false" />
+    <Reference Include="$(InteropDir)*.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BepInExPluginsDir)' != ''">
+    <None Include="$(TargetPath)" CopyToOutputDirectory="Never" Link="ProjectFM.Plugin.dll" />
+  </ItemGroup>
+
+  <Target Name="CheckGameLibs" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(LibDir)BepInEx.Unity.IL2CPP.dll')"
+           Text="Falta $(LibDir)BepInEx.Unity.IL2CPP.dll. Copia las DLL de BepInEx 6 a plugin/lib/ (ver README)." />
+    <Error Condition="!Exists('$(InteropDir)')"
+           Text="Falta $(InteropDir). Arranca el juego una vez con BepInEx y copia BepInEx/interop/*.dll ahí." />
+    <Warning Condition="'$(BepInExPluginsDir)' == ''"
+             Text="BepInExPluginsDir sin definir: se compila pero no se despliega." />
+  </Target>
+
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(BepInExPluginsDir)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPluginsDir)" />
+    <Message Importance="high" Text="ProjectFM.Plugin.dll copiado a $(BepInExPluginsDir)" />
+  </Target>
+
+</Project>

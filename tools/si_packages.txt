@@ -1,0 +1,7 @@
+com.si.addressables/Runtime/Bridge/ResourceManager/ResourceManagerBridge.cs
+com.si.bindable/Runtime/Scripts/BindingSubsystem/Bindings.csC
+com.si.bindable/Runtime/Scripts/PanelManager.csC
+com.si.core/Metrics/Metrics.csC
+com.si.core/TypedValue.csC
+com.si.core/Util/PluginLogger.csC
+com.umbra.softshadows/Runtime/Scripts/UmbraRenderFeature.RG.csC
