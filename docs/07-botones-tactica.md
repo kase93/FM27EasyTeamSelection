@@ -1,87 +1,87 @@
-# 07 · Botones en la barra de táctica (selecciones guardadas + puestos vacíos)
+# 07 · Buttons in the tactics bar (saved selections + empty positions)
 
-Objetivo de producto: en la pantalla de **Táctica**, junto al botón *Quick Pick*, tener botones
-separados para lo que hoy está escondido en menús:
+Product goal: on the **Tactics** screen, next to *Quick Pick*, have separate buttons for what is
+currently buried in menus:
 
 ```
-[ A ] [ B ] [ C ] [ D ] [ E ]   [ Sin usar ]
+[ A ] [ B ] [ C ] [ D ] [ E ]   [ Unpicked ]
 ```
 
-- **A…E** — cargan la selección guardada del juego (*Use Selection A/B/…* del menú
-  *Manage Selection*).
-- **Sin usar** — completa solo los puestos que siguen vacíos (*Pick Unpicked*).
+- **A…E** — load the game's saved selection (*Use Selection A/B/…* from the
+  *Manage Selection* menu).
+- **Unpicked** — fill only the positions that are still empty (*Pick Unpicked*).
 
-## Por qué no se hace en la "skin"
+## Why it is not done in the "skin"
 
-La skin de FM27 (carpeta `Ejemplo/Golden Boy Skin 1.0.4`) **no** es texto editable: son 9
-AssetBundles de Unity (`ui-styles_*`, `ui-visualtreeassets_*`, `ui-tileslayouts_*`…) con la UI
-compilada (UI Toolkit). Los botones y sus acciones no están en XML: las composiciones solo
-declaran *grids* de elementos, y las acciones viven en el código IL2CPP (`GameAssembly.dll`) y en
-el core nativo. Por eso este cambio se hace en el plugin, no en los bundles.
+The FM27 skin (folder `Ejemplo/Golden Boy Skin 1.0.4`) is **not** editable text: it is 9 Unity
+AssetBundles (`ui-styles_*`, `ui-visualtreeassets_*`, `ui-tileslayouts_*`…) with the UI compiled
+in (UI Toolkit). The buttons and their actions are not in XML: the compositions only declare
+*grids* of elements, and the actions live in IL2CPP code (`GameAssembly.dll`) and in the native
+core. That is why this is done in the plugin, not in the bundles.
 
-## Cómo lo hace el plugin (`Fm/TacticsBar.cs`, `Fm/EventProbe.cs`)
+## How the plugin does it (`Fm/TacticsBar.cs`, `Fm/EventProbe.cs`)
 
-1. **Ancla**: cada 45 frames se recorre el árbol de UI Toolkit (`UIDocument.rootVisualElement`) y
-   se busca un `Button` cuyo texto sea *Quick Pick* (o *Elección rápida* / *Selección rápida* /
-   *Acción rápida* / *PickOptions*; configurable en `[Tactics] QuickPickLabels`).
-2. **Inyección**: se crean `Button` de UI Toolkit y se insertan **antes** del ancla, en la misma
-   fila (`parent.Insert(IndexOf(anchor), …)`). No se toca ningún bundle ni el USS: cada botón
-   copia las clases USS del propio botón *Quick Pick* (`GetClassesForIteration()`), así hereda el
-   aspecto de la skin (incluida Golden Boy).
-3. **Acción**: al pulsar, se envía el evento del juego con la API que usa su propia UI:
+1. **Anchor**: every 45 frames the UI Toolkit tree (`UIDocument.rootVisualElement`) is walked
+   looking for a `Button` whose text is *Quick Pick* (or *Elección rápida* / *Selección rápida* /
+   *Acción rápida* / *PickOptions*; configurable in `[Tactics] QuickPickLabels`).
+2. **Injection**: UI Toolkit `Button`s are created and inserted **before** the anchor, in the
+   same row (`parent.Insert(IndexOf(anchor), …)`). No bundle or USS is touched: each button
+   copies the USS classes of the *Quick Pick* button itself (`GetClassesForIteration()`), so it
+   inherits the skin's look (Golden Boy included).
+3. **Action**: on click, the game event is sent through the API its own UI uses:
 
    ```csharp
    // FM.GamePlugin.GameInteropSubsystem (docs/03 §1)
    void SendEvent(uint eventID, SI.Interop.InteropReference objectTo, SI.Core.TypedValue data);
    ```
 
-   | Botón | Evento | Payload |
+   | Button | Event | Payload |
    | --- | --- | --- |
    | A…E | `EventFmxSelectTeamSelection` | `TypedValue.Create(index)` (0 = A) |
-   | Sin usar | `EventFmxQuickPickUnpickedOnly` | `TypedValue.Create(true)` |
+   | Unpicked | `EventFmxQuickPickUnpickedOnly` | `TypedValue.Create(true)` |
 
-   `objectTo` es la referencia de táctica (**TeamTactic**). El mod no la inventa: la aprende del
-   primer `SendEvent` de táctica que hace el propio juego (Quick Pick, cambios de instrucciones,
-   etc.), que es justo lo que registra `Fm/EventProbe.cs`.
+   `objectTo` is the tactic reference (**TeamTactic**). The mod does not invent it: it learns it
+   from the first tactic `SendEvent` the game itself performs (Quick Pick, instruction changes,
+   etc.), which is exactly what `Fm/EventProbe.cs` records.
 
-4. **Estilo de vida**: si el usuario cambia de pantalla, el elemento se desprende del árbol y la
-   siguiente pasada vuelve a inyectar los botones.
+4. **Lifecycle**: if the user changes screen, the element is detached from the tree and the next
+   pass injects the buttons again.
 
-## Diagnóstico
+## Diagnostics
 
-| Log | Significado |
+| Log | Meaning |
 | --- | --- |
-| `[Evt] EventFmxQuickPick = 43` | IDs del enum resueltos en runtime |
-| `[Evt] #12 EventFmxQuickPick (43) target=… data=type=Boolean asString="True"` | evento observado (referencia + payload) |
-| `[Tactics] 6 botones añadidos junto a "Quick Pick"` | inyección hecha |
-| `[Tactics] no encontré el botón Quick Pick…` | fuera de Táctica, o la etiqueta cambia en tu idioma → añádela en `[Tactics] QuickPickLabels` |
-| `[Tactics] aún no hay destino de táctica…` | pulsa una vez el Quick Pick del juego para que el mod aprenda la referencia |
-| `[Act] enviado EventFmxSelectTeamSelection (…)` | evento lanzado |
-| `[Act] … falló: …` | el core rechazó el payload (se ve el tipo de excepción) |
+| `[Evt] EventFmxQuickPick = 43` | enum IDs resolved at runtime |
+| `[Evt] #12 EventFmxQuickPick (43) target=… data=type=Boolean asString="True"` | event observed (reference + payload) |
+| `[Tactics] 6 buttons added next to "Quick Pick"` | injection done |
+| `[Tactics] could not find the Quick Pick button…` | not on the Tactics screen, or the label differs in your language → add it to `[Tactics] QuickPickLabels` |
+| `[Tactics] no tactic target yet…` | click the game's Quick Pick once so the mod learns the reference |
+| `[Act] sent EventFmxSelectTeamSelection (…)` | event dispatched |
+| `[Act] … failed: …` | the core rejected the payload (the exception type is shown) |
 
-**F10** vuelca los botones del árbol visible (texto, clases USS y padre) y los últimos eventos.
-Con eso se ajustan las etiquetas o la posición sin reiniciar a ciegas.
+**F10** dumps the visible tree's buttons (text, USS classes and parent) plus the latest events.
+With that you can adjust labels or position without restarting blind.
 
-## Configuración (`config/projectfm.inboxfilter.cfg`)
+## Configuration (`config/projectfm.inboxfilter.cfg`)
 
-| Clave | Defecto | Significado |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `Tactics/Enabled` | `true` | Añadir los botones |
-| `Tactics/SelectionCount` | `5` | Cuántas selecciones guardadas (A–E) |
-| `Tactics/QuickPickLabels` | vacío | Etiquetas del ancla separadas por comas |
-| `Tactics/UnpickedLabel` | `Sin usar` | Texto del botón de puestos vacíos |
+| `Tactics/Enabled` | `true` | add the buttons |
+| `Tactics/SelectionCount` | `5` | how many saved selections (A–E) |
+| `Tactics/QuickPickLabels` | empty | comma-separated anchor labels |
+| `Tactics/UnpickedLabel` | `Sin usar` | text of the empty-positions button |
 
-## Pendiente de verificar en runtime
+## Still to verify at runtime
 
-- Forma exacta del payload de `EventFmxSelectTeamSelection` (el probe lo registra si pulsas
-  *Use Selection A* en el menú del juego: así se confirma si es un índice, un id de selección o
-  una referencia).
-- Que el core acepte `EventFmxQuickPickUnpickedOnly` sin destino distinto del TeamTactic.
+- Exact payload shape of `EventFmxSelectTeamSelection` (the probe records it if you click
+  *Use Selection A* in the game menu: that confirms whether it is an index, a selection id or a
+  reference).
+- That the core accepts `EventFmxQuickPickUnpickedOnly` with no target other than the TeamTactic.
 
 ---
 
-## Estado (cerrado): First 11 / Second 11 funcionan
+## Status (closed): First 11 / Second 11 work
 
-La forma exacta del payload de `EventFmxSelectTeamSelection` ya está confirmada (Record de 6
-propiedades, índice de selección en la clave `1936077680`) y el destino es la referencia `SpeakTo`
-del panel, no la táctica. Detalle completo en `docs/08-handover-selecciones.md` (iteración 3).
+The exact payload shape of `EventFmxSelectTeamSelection` is confirmed (a 6-property Record, the
+selection index under key `1936077680`) and the target is the panel's `SpeakTo` reference, not
+the tactic. Full detail in `docs/08-handover-selecciones.md` (iteration 3).
