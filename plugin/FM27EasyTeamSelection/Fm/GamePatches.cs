@@ -2,7 +2,7 @@ using FM.GamePlugin;
 using HarmonyLib;
 using SI.Interop;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>
     /// The four game entry points we observe. All of them are postfixes with no parameters and

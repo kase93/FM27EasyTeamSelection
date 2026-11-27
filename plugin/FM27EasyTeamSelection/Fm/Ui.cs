@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine.UIElements;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>UI Toolkit helpers: roots, insertion point, styling and text.</summary>
     internal static class Ui
@@ -91,24 +91,51 @@ namespace ProjectFM.Plugin.Fm
             return index >= 0;
         }
 
-        /// <summary>Button to copy the style from: the first one in the row that is not the anchor.</summary>
+        /// <summary>
+        /// Real button to copy the skin from. The row is checked first (that is the Quick Pick
+        /// button itself); if the row holds no button we climb out of the anchor and, as a last
+        /// resort, take any button on screen. Without these fallbacks the buttons render with the
+        /// bare UI Toolkit look instead of the game skin.
+        /// </summary>
         public static Button? StyleSource(VisualElement parent, VisualElement anchor)
         {
-            var count = ChildCount(parent);
-            for (var i = 0; i < count && i < 40; i++)
+            var inRow = FirstButtonIn(parent, anchor, 0, 12);
+            if (inRow != null) return inRow;
+
+            // The anchor may be a label living inside the real button: climb to the button itself.
+            var cursor = anchor;
+            for (var i = 0; i < 8 && cursor != null; i++)
+            {
+                var own = cursor.TryCast<Button>();
+                if (own != null) return own;
+                try { cursor = cursor.parent; } catch { break; }
+            }
+
+            foreach (var root in Roots())
+            {
+                var any = FirstButtonIn(root, null, 0, 40);
+                if (any != null) return any;
+            }
+            return null;
+        }
+
+        /// <summary>First real Button in the subtree, skipping <paramref name="exclude"/>.</summary>
+        private static Button? FirstButtonIn(VisualElement element, VisualElement? exclude, int depth, int maxDepth)
+        {
+            if (depth > maxDepth) return null;
+
+            var count = ChildCount(element);
+            for (var i = 0; i < count && i < 400; i++)
             {
                 VisualElement child;
-                try { child = parent.ElementAt(i); } catch { break; }
+                try { child = element.ElementAt(i); } catch { break; }
                 if (child == null) continue;
-                if (Same(child, anchor)) continue;
+                if (exclude != null && Same(child, exclude)) continue;
 
                 var button = child.TryCast<Button>();
                 if (button != null) return button;
 
-                if (ChildCount(child) == 0) continue;
-                VisualElement grand;
-                try { grand = child.ElementAt(0); } catch { continue; }
-                var inner = grand?.TryCast<Button>();
+                var inner = FirstButtonIn(child, exclude, depth + 1, maxDepth);
                 if (inner != null) return inner;
             }
             return null;

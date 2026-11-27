@@ -1,8 +1,8 @@
 using BepInEx.Configuration;
 
-namespace ProjectFM.Plugin
+namespace FM27EasyTeamSelection
 {
-    /// <summary>Plugin settings (`config/projectfm27skin.tactics.cfg`).</summary>
+    /// <summary>Plugin settings (`config/fm27easyteamselection.tactics.cfg`).</summary>
     public sealed class PluginConfig
     {
         public bool TacticsEnabled { get; private set; }

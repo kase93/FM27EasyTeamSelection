@@ -1,23 +1,24 @@
 using System;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
-using ProjectFM.Plugin.Fm;
+using FM27EasyTeamSelection.Fm;
 
-namespace ProjectFM.Plugin
+namespace FM27EasyTeamSelection
 {
     /// <summary>
-    /// ProjectFM27Skin · three extra buttons on the Tactics screen bar.
+    /// FM27EasyTeamSelection · three extra buttons on the Tactics screen bar.
     ///
     /// UI Toolkit only, the simulation is never touched: next to "Quick Pick" the plugin adds
     /// buttons to load saved selections A/B and to fill only the empty slots.
     /// </summary>
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     [BepInProcess("fm.exe")]
-    public sealed class ProjectFmPlugin : BasePlugin
+    public sealed class EasyTeamSelectionPlugin : BasePlugin
     {
-        public const string PluginGuid = "projectfm27skin.tactics";
-        public const string PluginName = "ProjectFM27Skin — Tactics buttons";
+        public const string PluginGuid = "fm27easyteamselection.tactics";
+        public const string PluginName = "FM27EasyTeamSelection — Tactics buttons";
         public const string PluginVersion = "1.2.0";
 
         public override void Load()
@@ -32,7 +33,17 @@ namespace ProjectFM.Plugin
 
             try
             {
-                new Harmony(PluginGuid).PatchAll(typeof(Fm.GamePatches));
+                // Harmony.PatchAll(Type) only reads [HarmonyPatch] from the methods declared on
+                // *that* type: it does not descend into nested classes. GamePatches is a plain
+                // container, so each nested patch class has to be registered on its own.
+                var harmony = new Harmony(PluginGuid);
+                var patched = 0;
+                foreach (var type in typeof(Fm.GamePatches).GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
+                {
+                    harmony.PatchAll(type);
+                    patched++;
+                }
+                Log.LogInfo($"[Init] {patched} patch classes registered");
             }
             catch (Exception e)
             {

@@ -1,4 +1,4 @@
-# ProjectFM27Skin
+# FM27EasyTeamSelection
 
 Three extra buttons on the Football Manager 27 Tactics screen bar, next to "Quick Pick":
 
@@ -15,7 +15,7 @@ the game itself sends.
 ## Build
 
 ```powershell
-dotnet build plugin/ProjectFM.Plugin -c Release
+dotnet build plugin/FM27EasyTeamSelection -c Release
 ```
 
 That is the whole workflow. The project references `BepInEx/core` and `BepInEx/interop`
@@ -25,12 +25,12 @@ straight from the game install (nothing vendored in this repo) and copies the DL
 Game not in the default Steam path:
 
 ```powershell
-dotnet build plugin/ProjectFM.Plugin -c Release -p:GameDir="D:\Games\Football Manager 27"
+dotnet build plugin/FM27EasyTeamSelection -c Release -p:GameDir="D:\Games\Football Manager 27"
 ```
 
 ## Configuration
 
-`<game>/BepInEx/config/projectfm27skin.tactics.cfg`
+`<game>/BepInEx/config/fm27easyteamselection.tactics.cfg`
 
 - `Enabled` — turn the bar on/off.
 - `QuickPickLabels` — comma-separated labels of the anchor button, if the bar cannot be found.
@@ -48,7 +48,7 @@ Press a button; the log then shows `[Sel]` (selection) or `[Act]` (event sent) l
 ## Layout
 
 ```
-plugin/ProjectFM.Plugin/
+plugin/FM27EasyTeamSelection/
   Plugin.cs            BepInEx entry point
   PluginConfig.cs      cfg file binding
   Fm/GamePatches.cs    the game hooks (Tick, Initialise, SendEvent, bindings tree)

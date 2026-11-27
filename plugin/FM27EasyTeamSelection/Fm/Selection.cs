@@ -1,7 +1,7 @@
 using System;
 using BepInEx.Logging;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>
     /// Loads the game's saved selections A/B.

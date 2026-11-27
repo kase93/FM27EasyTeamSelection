@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>
     /// Reading of the <c>SI.Bindable.Bindings</c> tree, only to resolve the

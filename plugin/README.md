@@ -1,4 +1,4 @@
-# ProjectFM.Plugin
+# FM27EasyTeamSelection
 
 BepInEx 6 IL2CPP plugin (`fm.exe`) that adds three buttons to the Tactics screen bar:
 `First 11`, `Second 11`, `Complete Squad`.
@@ -8,7 +8,7 @@ BepInEx 6 IL2CPP plugin (`fm.exe`) that adds three buttons to the Tactics screen
 | File                | Responsibility                                                        |
 | ------------------- | --------------------------------------------------------------------- |
 | `Plugin.cs`         | Entry point: config, log sources, `Harmony.PatchAll`.                  |
-| `PluginConfig.cs`   | `projectfm27skin.tactics.cfg`: `Enabled`, `QuickPickLabels`.           |
+| `PluginConfig.cs`   | `fm27easyteamselection.tactics.cfg`: `Enabled`, `QuickPickLabels`.           |
 | `Fm/GamePatches.cs` | Postfixes on `Tick`, `Initialise`, `SendEvent`, bindings tree updates. |
 | `Fm/TacticsBar.cs`  | Finds the `Quick Pick` row and builds/rebuilds the three buttons.      |
 | `Fm/Selection.cs`   | Selection A/B record and the `SpeakTo` target.                        |
@@ -39,5 +39,5 @@ dotnet build . -c Release
 ```
 
 References and deploy target come from `$(GameDir)` (default: the Steam FM27 path), so no
-DLLs are vendored in this repo. The build copies `ProjectFM.Plugin.dll` into
+DLLs are vendored in this repo. The build copies `FM27EasyTeamSelection.dll` into
 `<GameDir>\BepInEx\plugins` — close the game first.

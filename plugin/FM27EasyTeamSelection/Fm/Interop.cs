@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using BepInEx.Logging;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>
     /// UI→core bridge over <c>FM.GamePlugin.GameInteropSubsystem.SendEvent(uint, InteropReference, TypedValue)</c>.

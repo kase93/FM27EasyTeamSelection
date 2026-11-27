@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Logging;
 using UnityEngine.UIElements;
 
-namespace ProjectFM.Plugin.Fm
+namespace FM27EasyTeamSelection.Fm
 {
     /// <summary>
     /// Adds three buttons to the Tactics screen bar, next to "Quick Pick":
@@ -15,7 +15,7 @@ namespace ProjectFM.Plugin.Fm
     /// </summary>
     internal static class TacticsBar
     {
-        private const string NamePrefix = "projectfm-tactics-";
+        private const string NamePrefix = "fm27ets-tactics-";
         private const int CheckEveryFrames = 45;
         private const int MaxSearchDepth = 70;
 
@@ -33,6 +33,7 @@ namespace ProjectFM.Plugin.Fm
         private static int _frame;
         private static int _misses;
         private static bool _warnedMissing;
+        private static bool _sawTick;
 
         public static void Configure(ManualLogSource log, bool enabled, string anchorLabels)
         {
@@ -50,6 +51,13 @@ namespace ProjectFM.Plugin.Fm
 
         public static void Tick()
         {
+            // Proof that the frame hook is wired: without it nothing else in this class runs.
+            if (!_sawTick)
+            {
+                _sawTick = true;
+                _log?.LogInfo("[Tactics] tick hook alive (enabled=" + _enabled + ")");
+            }
+
             if (!_enabled) return;
             if (++_frame % CheckEveryFrames != 0) return;
 
@@ -95,7 +103,7 @@ namespace ProjectFM.Plugin.Fm
 
             if (!FindAnchor(out var parent, out var index, out var anchor))
             {
-                if (++_misses >= 3 && !_warnedMissing)
+                if (++_misses >= 1 && !_warnedMissing)
                 {
                     _warnedMissing = true;
                     _log?.LogInfo("[Tactics] no Quick Pick button on this screen " +
