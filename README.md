@@ -12,6 +12,14 @@ The buttons copy the USS classes of the real `Quick Pick` button, so they follow
 skin is installed. The simulation is never touched: the plugin only sends the same events
 the game itself sends.
 
+## Requirements
+
+- Football Manager 27 on Steam (Windows).
+- BepInEx 6 IL2CPP installed in the game folder, and the game launched once afterwards: that
+  run generates `BepInEx/core` and `BepInEx/interop`, which this project references. Without it
+  the build stops with `BepInEx not found in <GameDir>`.
+- .NET SDK 8 to build.
+
 ## Build
 
 ```powershell
@@ -32,15 +40,17 @@ dotnet build plugin/FM27EasyTeamSelection -c Release -p:GameDir="D:\Games\Footba
 
 `<game>/BepInEx/config/fm27easyteamselection.tactics.cfg`
 
-- `Enabled` — turn the bar on/off.
-- `QuickPickLabels` — comma-separated labels of the anchor button, if the bar cannot be found.
+- `Enabled` — turn the bar on/off (default `true`).
+- `QuickPickLabels` — comma-separated anchor labels for when the bar cannot be found. Empty
+  means the built-in list: `Quick Pick`, `Eleccion rapida`, `Seleccion rapida`, `Accion rapida`,
+  `PickOptions`.
 
 ## Verifying
 
 Open the Tactics screen and look for this line in `<game>/BepInEx/LogOutput.log`:
 
 ```
-[Tactics] 3 buttons inserted (index 6, style from ...)
+[Tactics] 3 buttons inserted (index N, style from ...)
 ```
 
 Press a button; the log then shows `[Sel]` (selection) or `[Act]` (event sent) lines.

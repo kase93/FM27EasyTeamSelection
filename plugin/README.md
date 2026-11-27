@@ -7,7 +7,7 @@ BepInEx 6 IL2CPP plugin (`fm.exe`) that adds three buttons to the Tactics screen
 
 | File                | Responsibility                                                        |
 | ------------------- | --------------------------------------------------------------------- |
-| `Plugin.cs`         | Entry point: config, log sources, `Harmony.PatchAll`.                  |
+| `Plugin.cs`         | Entry point: config, log sources, registers each patch class.         |
 | `PluginConfig.cs`   | `fm27easyteamselection.tactics.cfg`: `Enabled`, `QuickPickLabels`.           |
 | `Fm/GamePatches.cs` | Postfixes on `Tick`, `Initialise`, `SendEvent`, bindings tree updates. |
 | `Fm/TacticsBar.cs`  | Finds the `Quick Pick` row and builds/rebuilds the three buttons.      |
@@ -35,7 +35,7 @@ BepInEx 6 IL2CPP plugin (`fm.exe`) that adds three buttons to the Tactics screen
 ## Build
 
 ```powershell
-dotnet build . -c Release
+dotnet build plugin/FM27EasyTeamSelection -c Release
 ```
 
 References and deploy target come from `$(GameDir)` (default: the Steam FM27 path), so no
