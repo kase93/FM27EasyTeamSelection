@@ -1,67 +1,43 @@
-# plugin/ — plugin BepInEx (filtro del buzón) y motor de escritorio
+# ProjectFM.Plugin
 
-## `ProjectFM.Plugin` — lo único que se instala en el juego
+BepInEx 6 IL2CPP plugin (`fm.exe`) that adds three buttons to the Tactics screen bar:
+`First 11`, `Second 11`, `Complete Squad`.
 
-Plugin BepInEx 6 IL2CPP para FM27. Hace **una sola cosa**: dejar el panel de Messages
-mostrando únicamente los mensajes que requieren contestación, activando la pestaña **Tasks**
-que ya trae el juego.
+## Files
 
-- No envía eventos al core ni toca la simulación: opera sobre UI Toolkit
-  (`SI.Bindable.TabGroup` / `ButtonGroup`).
-- Único enganche: `GameInteropSubsystem.Tick()` (por frame) + tecla **F10** para una pasada
-  manual con volcado en el log.
-- Sin dependencias propias: `ProjectFM.Plugin.dll` es autosuficiente (ya no necesita
-  `ProjectFM.Core.dll`).
+| File                | Responsibility                                                        |
+| ------------------- | --------------------------------------------------------------------- |
+| `Plugin.cs`         | Entry point: config, log sources, `Harmony.PatchAll`.                  |
+| `PluginConfig.cs`   | `projectfm27skin.tactics.cfg`: `Enabled`, `QuickPickLabels`.           |
+| `Fm/GamePatches.cs` | Postfixes on `Tick`, `Initialise`, `SendEvent`, bindings tree updates. |
+| `Fm/TacticsBar.cs`  | Finds the `Quick Pick` row and builds/rebuilds the three buttons.      |
+| `Fm/Selection.cs`   | Selection A/B record and the `SpeakTo` target.                        |
+| `Fm/Interop.cs`     | `InteropEventIDs` lookup and `SendEvent` forwarding.                   |
+| `Fm/BindingTree.cs` | Single-pass, budgeted walk of the bindings tree.                      |
+| `Fm/Ui.cs`          | UI Toolkit helpers (roots, insertion point, style source, text).       |
 
-Detalles y evidencia: `docs/06-auto-read.md`.
+## Patch safety rules (this build)
 
-### Instalar / compilar
+- Only patch methods with **no parameters** or **reference parameters**. A patch on a method
+  taking a struct by value crashes the game with an Application Error.
+- Never walk a `Bindings` tree twice or touch an instance older than ~90 frames: it can
+  already be freed by the core and reading it causes an `AccessViolation`.
+- `SI.Core.TypedValue` instances are pooled. Build a fresh payload per send.
 
-```bash
-# requiere .NET SDK 8 y las DLL de BepInEx + interop del juego en plugin/lib/
-dotnet build plugin/ProjectFM.Plugin -c Release \
-  -p:BepInExPluginsDir="C:/Program Files (x86)/Steam/steamapps/common/Football Manager 27/BepInEx/plugins"
+## Behaviour
+
+- The bar is checked every 45 frames; the buttons are rebuilt when they are missing or when
+  the panel is replaced (screen change).
+- `First 11` / `Second 11` send `EventFmxSelectTeamSelection` to the panel `SpeakTo` target
+  with the same 49-byte record the game sends (index 0 = A, 1 = B).
+- `Complete Squad` sends `EventFmxQuickPickUnpickedOnly` with `true`.
+
+## Build
+
+```powershell
+dotnet build . -c Release
 ```
 
-Layout en el juego:
-
-```
-<BepInEx>/plugins/ProjectFM.Plugin.dll
-<BepInEx>/config/projectfm.inboxfilter.cfg
-```
-
-### Configuración (`config/projectfm.inboxfilter.cfg`)
-
-| Clave | Defecto | Significado |
-| --- | --- | --- |
-| `Filter/Enabled` | `true` | Mantener el panel en la pestaña Tasks. |
-| `Filter/IntervalSeconds` | `2` | Segundos entre comprobaciones; `0` = solo F10. |
-| `Filter/ExtraLabels` | vacío | Etiquetas extra de la pestaña (coma), si tu idioma no está en la lista. |
-
-| Tecla | Acción |
-| --- | --- |
-| `F10` | Fija la pestaña Tasks y vuelca en el log los `TabGroup`/botones vistos |
-
-### Log
-
-```
-[Filter] activo: fijando la pestaña Tasks cada 2s (+ F10 manual)
-[Filter] Tasks activado por TabGroup (índice 2, 1 en total)
-```
-
-Si no la encuentra, F10 escribe `raíces/nodos/prof`, los `ids=[…]` de cada `TabGroup` y los
-botones con su texto, que es lo necesario para ajustar `Filter/ExtraLabels`.
-
-## Herramientas de escritorio (no se instalan en el juego)
-
-| Proyecto | Para qué |
-| --- | --- |
-| `ProjectFM.Core` | Motor de selección (port de `engine/picker.mjs`): filtros, scoring, húngaro, banquillo. |
-| `ProjectFM.Core.Tests` | Invariantes del motor y del plan de aplicación. |
-| `ProjectFM.Cli` | Demo por consola con `data/*`, perfiles y paridad con el motor JS. |
-
-```bash
-dotnet build plugin/ProjectFM.sln
-dotnet run --project plugin/ProjectFM.Core.Tests
-dotnet run --project plugin/ProjectFM.Cli -- --profile examples/profile.rotacion.json
-```
+References and deploy target come from `$(GameDir)` (default: the Steam FM27 path), so no
+DLLs are vendored in this repo. The build copies `ProjectFM.Plugin.dll` into
+`<GameDir>\BepInEx\plugins` — close the game first.

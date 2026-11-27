@@ -1,25 +1,8 @@
-# --- Artefactos derivados / voluminosos -------------------------------------
-# evidencias del binario del juego (se regeneran con tools/rea_signatures.js + tools/dump_cs.js)
-evidence/
-
-# capturas y volcados de las sesiones de prueba
-work/shots/
-work/*.png
-work/bindings.txt
-work/payload.txt
-work/cmd.txt
-work/install.log
-
-# compilación
+# build output
 **/bin/
 **/obj/
 
-# paquete de distribución (se regenera: ver README)
-dist/
-
-# basura del sistema
+# system junk
 Thumbs.db
 desktop.ini
 .DS_Store
-plugin/lib/
-tools/bepinex/*.zip
