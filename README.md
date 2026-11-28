@@ -8,6 +8,8 @@ Three extra buttons on the Football Manager 27 Tactics screen bar, next to "Quic
 | `Second 11`      | Loads saved selection B                                  |
 | `Complete Squad` | Fills only the empty slots (`EventFmxQuickPickUnpickedOnly`) |
 
+![The three buttons in the Tactics action bar](docs/tactics-bar.png)
+
 The buttons copy the USS classes of a real game button, so they follow whatever skin is
 installed. The source is picked by scoring (the segmented tab buttons win over the table
 cells), pinned on the first screen that has one, and reused everywhere: the bar looks the
