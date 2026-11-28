@@ -1,6 +1,7 @@
-# FM27EasyTeamSelection
+# FM27 · Easy Team Selection
 
-Three extra buttons on the Football Manager 27 Tactics screen bar, next to "Quick Pick":
+BepInEx 6 (IL2CPP) mod for **Football Manager 27** that adds three buttons to the Tactics
+action bar, next to `Quick Pick`:
 
 | Button           | What it does                                             |
 | ---------------- | -------------------------------------------------------- |
@@ -8,58 +9,63 @@ Three extra buttons on the Football Manager 27 Tactics screen bar, next to "Quic
 | `Second 11`      | Loads saved selection B                                  |
 | `Complete Squad` | Fills only the empty slots (`EventFmxQuickPickUnpickedOnly`) |
 
+No screen to open: the buttons sit in the bar and send the same events the game sends. The
+simulation is never touched.
+
 ![The three buttons in the Tactics action bar](docs/tactics-bar.png)
 
+## Install
+
+1. Install [BepInEx 6 IL2CPP](https://github.com/BepInEx/BepInEx/releases) in the game folder
+   and launch FM27 once, so `BepInEx/core` and `BepInEx/interop` get generated.
+2. Copy `FM27EasyTeamSelection.dll` into `Football Manager 27\BepInEx\plugins\`.
+3. Start.
+
+Grab the DLL from the [latest release](../../releases/latest).
+
+## Same look on every screen
+
 The buttons copy the USS classes of a real game button, so they follow whatever skin is
-installed. The source is picked by scoring (the segmented tab buttons win over the table
-cells), pinned on the first screen that has one, and reused everywhere: the bar looks the
-same on the Tactics screen and on Review Team Selection. Label widths are measured and
-forced as `min-width`, so a fixed segment width from the skin can never clip them.
+installed, and they look the same on the Tactics screen and on Review Team Selection.
 
-The simulation is never touched: the plugin only sends the same events the game itself sends.
-
-## Requirements
-
-- Football Manager 27 on Steam (Windows).
-- BepInEx 6 IL2CPP installed in the game folder, and the game launched once afterwards: that
-  run generates `BepInEx/core` and `BepInEx/interop`, which this project references. Without it
-  the build stops with `BepInEx not found in <GameDir>`.
-- .NET SDK 8 to build.
-
-## Build
-
-```powershell
-dotnet build plugin/FM27EasyTeamSelection -c Release
-```
-
-That is the whole workflow. The project references `BepInEx/core` and `BepInEx/interop`
-straight from the game install (nothing vendored in this repo) and copies the DLL into
-`BepInEx/plugins` as part of the build. Close FM27 first or the copy fails.
-
-Game not in the default Steam path:
-
-```powershell
-dotnet build plugin/FM27EasyTeamSelection -c Release -p:GameDir="D:\Games\Football Manager 27"
-```
+- The source button is scored (the segmented tabs win over table cells) and pinned once.
+- Label widths are measured and forced as `min-width`, so a fixed segment width from the
+  skin can never clip them.
+- Only the outer corners are rounded: the three read as one segmented group.
 
 ## Configuration
 
 `<game>/BepInEx/config/fm27easyteamselection.tactics.cfg`
 
 - `Enabled` — turn the bar on/off (default `true`).
-- `QuickPickLabels` — comma-separated anchor labels for when the bar cannot be found. Empty
-  means the built-in list: `Quick Pick`, `Eleccion rapida`, `Seleccion rapida`, `Accion rapida`,
-  `PickOptions`.
+- `QuickPickLabels` — anchor labels to look for, comma-separated. Empty means the built-in
+  list: `Quick Pick`, `Eleccion rapida`, `Seleccion rapida`, `Accion rapida`, `PickOptions`.
+
+## Build
+
+```bash
+~/.dotnet/dotnet.exe build plugin/FM27EasyTeamSelection -c Release
+```
+
+It references `BepInEx/core` and `BepInEx/interop` straight from the game install (nothing
+vendored) and copies the DLL into `BepInEx\plugins` by itself (if the game is running it warns
+and does not break the build). Close FM27 first or the copy fails.
+
+Game not in the default Steam path:
+
+```bash
+~/.dotnet/dotnet.exe build plugin/FM27EasyTeamSelection -c Release -p:GameDir="D:\Games\Football Manager 27"
+```
 
 ## Verifying
 
-Open the Tactics screen and look for this line in `<game>/BepInEx/LogOutput.log`:
+`<game>/BepInEx/LogOutput.log` should show, when the bar is built:
 
 ```
 [Tactics] 3 buttons inserted (index N, style from ...)
 ```
 
-Press a button; the log then shows `[Sel]` (selection) or `[Act]` (event sent) lines.
+Press a button and the log adds `[Sel]` (selection) or `[Act]` (event sent) lines.
 
 ## Layout
 
@@ -74,3 +80,7 @@ plugin/FM27EasyTeamSelection/
   Fm/BindingTree.cs    bindings tree walk (SpeakTo lookup)
   Fm/Ui.cs             UI Toolkit helpers
 ```
+
+## License
+
+MIT · unofficial, not affiliated with Sports Interactive or Sega.
