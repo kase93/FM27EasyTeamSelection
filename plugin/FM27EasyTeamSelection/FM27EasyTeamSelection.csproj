@@ -17,18 +17,23 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>FM27EasyTeamSelection</AssemblyName>
+    <Version>1.2.1</Version>
+    <AssemblyVersion>1.2.1.0</AssemblyVersion>
     <RootNamespace>FM27EasyTeamSelection</RootNamespace>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27</GameDir>
     <CoreDir Condition="'$(CoreDir)' == ''">$(GameDir)\BepInEx\core\</CoreDir>
     <InteropDir Condition="'$(InteropDir)' == ''">$(GameDir)\BepInEx\interop\</InteropDir>
     <PluginsDir Condition="'$(PluginsDir)' == ''">$(GameDir)\BepInEx\plugins\</PluginsDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <!-- MSB3277: version conflicts inside the BepInEx/interop DLL glob; harmless here. -->
-    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <!-- MSB3277: version conflicts inside the BepInEx/interop DLL glob; harmless here.
+         MSB3246: dobby.dll is a native PE next to the managed BepInEx core assemblies. -->
+    <NoWarn>$(NoWarn);MSB3277;MSB3246</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="$(CoreDir)*.dll" Private="false" />
+    <!-- dobby.dll is BepInEx's native hooking library: it has no metadata, so it cannot be
+         referenced (the glob used to pick it up and emit "PE image does not have metadata"). -->
+    <Reference Include="$(CoreDir)*.dll" Exclude="$(CoreDir)dobby.dll" Private="false" />
     <Reference Include="$(InteropDir)*.dll" Private="false" />
   </ItemGroup>
 
@@ -40,8 +45,17 @@
   </Target>
 
   <Target Name="Deploy" AfterTargets="Build">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)" />
-    <Message Importance="high" Text="FM27EasyTeamSelection.dll -> $(PluginsDir)" />
+    <!-- The game keeps the DLL open, so copying while FM27 runs fails. MSBuild's own Copy task
+         retries ten times and logs MSB3026 per retry, so the copy is done with cmd and the
+         result reported once. -->
+    <Exec Command="cmd /c copy /Y &quot;$(TargetPath)&quot; &quot;$(PluginsDir)&quot; &gt;nul"
+          EchoOff="true" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_CopyExit" />
+    </Exec>
+    <Message Importance="high" Condition="'$(_CopyExit)' == '0'"
+             Text="FM27EasyTeamSelection.dll -> $(PluginsDir)" />
+    <Warning Condition="'$(_CopyExit)' != '0'"
+             Text="Not deployed: Football Manager 27 is running and holds $(PluginsDir)FM27EasyTeamSelection.dll. Close the game and build again (compiled DLL kept in $(TargetDir))." />
   </Target>
 
 </Project>

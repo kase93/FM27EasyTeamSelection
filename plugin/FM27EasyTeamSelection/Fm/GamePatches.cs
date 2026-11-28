@@ -33,9 +33,9 @@ namespace FM27EasyTeamSelection.Fm
         [HarmonyPatch(typeof(GameInteropSubsystem), nameof(GameInteropSubsystem.SendEvent))]
         private static class SendEventPatch
         {
-            private static void Postfix(uint __0, InteropReference __1, SI.Core.TypedValue __2)
+            private static void Postfix(uint __0, InteropReference __1)
             {
-                try { Interop.OnSend(__0, __1, __2); } catch { }
+                try { Interop.OnSend(__0, __1, null); } catch { }
             }
         }
 

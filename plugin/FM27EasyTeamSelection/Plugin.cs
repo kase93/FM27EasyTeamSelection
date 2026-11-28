@@ -19,7 +19,7 @@ namespace FM27EasyTeamSelection
     {
         public const string PluginGuid = "fm27easyteamselection.tactics";
         public const string PluginName = "FM27EasyTeamSelection — Tactics buttons";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginVersion = "1.2.1";
 
         public override void Load()
         {

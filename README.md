@@ -8,9 +8,13 @@ Three extra buttons on the Football Manager 27 Tactics screen bar, next to "Quic
 | `Second 11`      | Loads saved selection B                                  |
 | `Complete Squad` | Fills only the empty slots (`EventFmxQuickPickUnpickedOnly`) |
 
-The buttons copy the USS classes of the real `Quick Pick` button, so they follow whatever
-skin is installed. The simulation is never touched: the plugin only sends the same events
-the game itself sends.
+The buttons copy the USS classes of a real game button, so they follow whatever skin is
+installed. The source is picked by scoring (the segmented tab buttons win over the table
+cells), pinned on the first screen that has one, and reused everywhere: the bar looks the
+same on the Tactics screen and on Review Team Selection. Label widths are measured and
+forced as `min-width`, so a fixed segment width from the skin can never clip them.
+
+The simulation is never touched: the plugin only sends the same events the game itself sends.
 
 ## Requirements
 
